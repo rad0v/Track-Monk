@@ -228,7 +228,7 @@ Each moment uses the timing tokens above. The "Pattern" column refers to the ref
 
 | # | Moment | Motion | Timing | Haptic |
 |---|---|---|---|---|
-| 9 | Open and close add exercise | Opens as a morph from the "+ Add exercise" control (pattern A). Closing reverses the morph. | Open: `slow`, `morph`. Close: `base`, `exit` | None |
+| 9 | Open and close add exercise | Opens as a morph from the "+ Add exercise" control (pattern A). Closing reverses the morph. | Open: `slow`, `morph`. Close: `base`, `exit` | None. Closing is with the X button only: a swipe-to-dismiss would take the list's scroll. |
 | 10 | Muscle-group chip switch | Active chip fades to white, and its label fades to black | `fast`, `standard` | Selection |
 | 11 | Multi-select | Check fills on select, and the "Add N exercises" label crossfades | `instant`, `snap`; label `fast` | Selection |
 | 12 | Tab bar hide and show | Slides down out of view when the flow opens, and slides back up when it closes | Hide: `fast`, `exit`. Show: `base`, `enter` | None |
@@ -275,6 +275,7 @@ Each moment uses the timing tokens above. The "Pattern" column refers to the ref
 | 34 | Code step (phone sign-in, sign-up, new-device check, password reset) | The code form fades in and moves up 8px in place of the first form | `fast`, `enter` | None; Success when it signs the user in (moment 31) |
 | 35 | Chart inspection (Estimated 1RM line, weekly volume bars) | Dragging a finger along the chart, or tapping a week, selects it: a dashed guide line and a filled dot on the line, or a highlighted column on the bars. The value shown above the chart switches to that week (value, how long ago, the change from the week before, sessions) with no animation. Tapping the selected week again clears it. Changing lift, range or unit clears it. | Instant (no motion) | Selection on each newly selected week |
 | 36 | Loading note ("Loading your data", "Loading demo data") | A card with a turning spinner fades in while the account's history downloads for the first time, and fades out when it is done. It replaces the empty state, so empty is never mistaken for "no data". With Reduce Motion the spinner stays still. | In: `base`. Out: `fast`. Spinner: 800ms linear | None |
+| 37 | Startup splash | The logo fades in, then the wordmark rises 8px after 120ms. It stays for a fixed 1.2 seconds and until the app is ready, then fades out and the sign-in or Workout screen is shown. With Reduce Motion only the fades remain. | In: `base`. Wordmark: `base`, `enter`. Out: `fast` | None |
 
 ### 10.4 Reduced motion
 

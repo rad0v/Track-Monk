@@ -5,11 +5,12 @@ import { Stack } from 'expo-router/js-stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
-import { useEffect } from 'react';
-import { StyleSheet } from 'react-native';
+import { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
+import { AppSplash, SPLASH_DURATION_MS, shouldShowSplash } from '@/components/AppSplash';
 import { SetupNeeded } from '@/components/SetupNeeded';
 import { supabaseConfigured } from '@/lib/supabase';
 import { useReducedMotion } from '@/motion/useMotion';
@@ -58,24 +59,31 @@ export default function RootLayout() {
 function RootNavigator() {
   const { userId, initializing } = useAuth();
   const reduced = useReducedMotion();
-
+  // The startup splash runs for a fixed time, then stays until the app is ready.
+  const [timeUp, setTimeUp] = useState(false);
   useEffect(() => {
-    if (!initializing) void SplashScreen.hideAsync();
-  }, [initializing]);
+    const t = setTimeout(() => setTimeUp(true), SPLASH_DURATION_MS);
+    return () => clearTimeout(t);
+  }, []);
 
-  if (initializing) return null;
   return (
-    <Stack screenOptions={fadeTransition(reduced)}>
-      <Stack.Protected guard={!!userId}>
-        <Stack.Screen name="(app)" />
-      </Stack.Protected>
-      <Stack.Protected guard={!userId}>
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
-    </Stack>
+    <View style={styles.fill}>
+      {initializing ? null : (
+        <Stack screenOptions={fadeTransition(reduced)}>
+          <Stack.Protected guard={!!userId}>
+            <Stack.Screen name="(app)" />
+          </Stack.Protected>
+          <Stack.Protected guard={!userId}>
+            <Stack.Screen name="(auth)" />
+          </Stack.Protected>
+        </Stack>
+      )}
+      {shouldShowSplash(timeUp, initializing) ? <AppSplash /> : null}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
+  fill: { flex: 1, backgroundColor: colors.background },
 });

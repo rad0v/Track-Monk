@@ -67,6 +67,13 @@ Analysis, Profile and sign-in.
       volume and sessions.
 - [ ] Open the demo account: while the data downloads, you see "Loading demo data" (Workout) and
       "Loading your data" (Analysis) with a spinner, then the screens fill in.
+- [ ] Workout → Add exercise: the list scrolls all the way down to the last exercise, and the X button
+      closes it. Do the same in Finish: its contents scroll.
+- [ ] Launch the app cold: the logo and TRACK-MONK wordmark appear, stay for about 1.2 seconds, then
+      sign-in (signed out) or Workout (signed in) appears with no blank frame.
+- [ ] Workout → Add exercise or Finish: the bottom tab bar slides down out of view. Closing it slides
+      the bar back up. On Analysis and Profile the bar stays put and each tab still switches.
+- [ ] With Reduce Motion on: the splash and the tab bar fade instead of moving.
 - [ ] The Metro log no longer shows the "InteractionManager has been deprecated" warning.
 - [ ] Big numbers show in full, with nothing cut off at the bottom: the Estimated 1RM value and its
       "kg", and the record count in Profile → Sync ("0 records").

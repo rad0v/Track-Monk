@@ -79,7 +79,9 @@ export function morphTransition(reduced: boolean): StackNavigationOptions {
   if (reduced) return fadeTransition(true);
   return {
     ...base,
-    gestureDirection: 'vertical',
+    // No swipe-to-dismiss: a vertical swipe on the whole card took the list's scroll gesture.
+    // These screens close with their own X or Back controls.
+    gestureEnabled: false,
     cardStyleInterpolator: forMorph,
     transitionSpec: {
       open: { animation: 'spring', config: { ...spring.morph, overshootClamping: false } },
