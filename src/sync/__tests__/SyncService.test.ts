@@ -7,7 +7,7 @@ import { openTestDatabase } from '@/db/testing/nodeDb';
 import { addExercises, startWorkout } from '@/db/workouts';
 
 import { syncOnce } from '../engine';
-import { SyncService } from '../SyncService';
+import { isInitialLoad, SyncService, type SyncState } from '../SyncService';
 import { FakeRemote } from '../testing/fakeRemote';
 
 const bench = CATALOG.find((e) => e.name === 'Bench Press')!;
@@ -143,5 +143,48 @@ describe('SyncService', () => {
     expect(service.getState().error?.message).toMatch(/offline/);
     expect(service.getState().pending).toBe(1);
     expect(results).toEqual(['manual-fail']);
+  });
+});
+
+describe('isInitialLoad', () => {
+  const state = (over: Partial<SyncState> = {}): SyncState => ({
+    pending: 0,
+    lastSyncedAt: null,
+    running: false,
+    autosync: true,
+    online: true,
+    error: null,
+    readOnly: false,
+    ...over,
+  });
+
+  it('is on while the first download is about to start or running', () => {
+    expect(isInitialLoad(state())).toBe(true);
+    expect(isInitialLoad(state({ running: true }))).toBe(true);
+    expect(isInitialLoad(state({ readOnly: true }))).toBe(true); // the demo account
+  });
+
+  it('is off once a sync has finished, or has failed', () => {
+    expect(isInitialLoad(state({ lastSyncedAt: '2026-10-11T10:00:00.000Z' }))).toBe(false);
+    expect(isInitialLoad(state({ lastSyncedAt: '2026-10-11T10:00:00.000Z', running: true }))).toBe(
+      false,
+    );
+    expect(isInitialLoad(state({ error: { title: 'Sync failed', message: 'x', at: 'now' } }))).toBe(
+      false,
+    );
+  });
+
+  it('is off when nothing is on its way: offline, or autosync off', () => {
+    expect(isInitialLoad(state({ online: false }))).toBe(false);
+    expect(isInitialLoad(state({ autosync: false }))).toBe(false);
+    // ...unless a manual sync is running right now.
+    expect(isInitialLoad(state({ autosync: false, running: true }))).toBe(true);
+  });
+
+  it('follows a real service: loading until the first sync completes', async () => {
+    const { service, results } = await setup({ autosync: true });
+    // The first sync starts straight away, then the flag turns off.
+    await until(() => results.includes('auto-ok'));
+    expect(isInitialLoad(service.getState())).toBe(false);
   });
 });

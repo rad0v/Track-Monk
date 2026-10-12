@@ -239,7 +239,7 @@ Each moment uses the timing tokens above. The "Pattern" column refers to the ref
 |---|---|---|---|---|
 | 13 | Finish workout summary | Opens as a morph from the Finish button (pattern A). Summary items stagger in. | `slow`, `morph`; stagger 40ms | None |
 | 14 | Save workout, swipe to confirm (pattern C) | The knob follows the finger 1:1. A fill follows it across the track. Past 80% of the track: controls fade (`fast`), a glow spreads (`slow`), the check draws (`slow`, `snap`), and "Workout saved" crossfades (`fast`). Released short of 80%: the knob returns with `morph`. Non-gesture alternative: the screen-reader action and the visible text button in section 6. | As described | Medium at the threshold. Success when saved. None on return. |
-| 15 | Discard workout (pattern B) | Button morphs into a confirmation sheet. Content fades in with a 40ms stagger. Cancel reverses the morph. | Open: `slow`, `morph`. Content: `fast`. Cancel: `base`, `exit` | Light on open. Warning on confirm. |
+| 15 | Discard workout (pattern B) | The text button is replaced by a confirmation sheet, and back on Keep. It is not animated: a morph and fade here left the button invisible on Android after Keep. The button text is red. | None | Light on open. Warning on confirm. |
 | 16 | Open a past session or exercise history | Screen transition, as in moment 1 | `base`, `standard` | None |
 
 **Analysis**
@@ -273,6 +273,8 @@ Each moment uses the timing tokens above. The "Pattern" column refers to the ref
 | 32 | "Explore the demo account" | Press dim (section 10.1), then the transition from moment 31 | `instant`, then `base` | Light |
 | 33 | Email / Phone switch (sign in, create account) | The segment highlight slides to the new option, as in moment 28; the fields swap without motion | `fast`, `standard` | Selection |
 | 34 | Code step (phone sign-in, sign-up, new-device check, password reset) | The code form fades in and moves up 8px in place of the first form | `fast`, `enter` | None; Success when it signs the user in (moment 31) |
+| 35 | Chart inspection (Estimated 1RM line, weekly volume bars) | Dragging a finger along the chart, or tapping a week, selects it: a dashed guide line and a filled dot on the line, or a highlighted column on the bars. The value shown above the chart switches to that week (value, how long ago, the change from the week before, sessions) with no animation. Tapping the selected week again clears it. Changing lift, range or unit clears it. | Instant (no motion) | Selection on each newly selected week |
+| 36 | Loading note ("Loading your data", "Loading demo data") | A card with a turning spinner fades in while the account's history downloads for the first time, and fades out when it is done. It replaces the empty state, so empty is never mistaken for "no data". With Reduce Motion the spinner stays still. | In: `base`. Out: `fast`. Spinner: 800ms linear | None |
 
 ### 10.4 Reduced motion
 

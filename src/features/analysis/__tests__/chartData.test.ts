@@ -5,12 +5,15 @@ import type { LiftSeries, WeekBucket } from '@/db/analysis';
 
 import {
   barChartData,
+  barIndexAt,
   describeLift,
   describeWeeks,
   formatKgDelta,
   formatPercent,
   formatTonnes,
   lineGeometry,
+  nearestPointIndex,
+  weeksAgoLabel,
 } from '../chartData';
 
 const lift = (points: [number, number][]): LiftSeries => {
@@ -166,5 +169,39 @@ describe('formatting', () => {
         ]),
       ),
     ).toBe('Bench Press estimated one-rep max in kilograms, week 1: 80.0, week 4: 88.4');
+  });
+});
+
+describe('inspecting a chart', () => {
+  it('picks the line point nearest to the finger', () => {
+    const points = [{ x: 10 }, { x: 60 }, { x: 140 }];
+    expect(nearestPointIndex(points, 0)).toBe(0);
+    expect(nearestPointIndex(points, 34)).toBe(0);
+    expect(nearestPointIndex(points, 36)).toBe(1);
+    expect(nearestPointIndex(points, 99)).toBe(1);
+    expect(nearestPointIndex(points, 101)).toBe(2);
+    expect(nearestPointIndex(points, 999)).toBe(2);
+    expect(nearestPointIndex([], 5)).toBeNull();
+  });
+
+  it('picks the bar under the finger, and the nearer bar from a gap or beyond the ends', () => {
+    // 4 bars of 10 with gaps of 6: bar i covers 16i to 16i + 10.
+    const at = (x: number) => barIndexAt(x, 10, 6, 4);
+    expect(at(0)).toBe(0);
+    expect(at(9)).toBe(0);
+    expect(at(12)).toBe(0); // in the gap, nearer to bar 0
+    expect(at(14)).toBe(1); // in the gap, nearer to bar 1
+    expect(at(21)).toBe(1);
+    expect(at(53)).toBe(3);
+    expect(at(-30)).toBe(0);
+    expect(at(500)).toBe(3);
+    expect(barIndexAt(10, 10, 6, 0)).toBeNull();
+  });
+
+  it('says how long before the end of the range a week is', () => {
+    expect(weeksAgoLabel(11, 12)).toBe('This week');
+    expect(weeksAgoLabel(10, 12)).toBe('1 wk ago');
+    expect(weeksAgoLabel(0, 12)).toBe('11 wk ago');
+    expect(weeksAgoLabel(25, 26)).toBe('This week');
   });
 });

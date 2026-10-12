@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { Keyframe } from 'react-native-reanimated';
 
 import { Screen } from '@/components/ui/Layout';
+import { LoadingNote } from '@/components/ui/LoadingNote';
 import { Segmented } from '@/components/ui/Segmented';
 import { Text } from '@/components/ui/Text';
 import {
@@ -37,9 +38,12 @@ export function AnalysisContent({
   base,
   initialRange = '12W',
   renderInsights,
+  loading = false,
 }: {
   base: AnalysisBase;
   initialRange?: RangeKey;
+  /** The account's history is still downloading, so what is shown may be incomplete. */
+  loading?: boolean;
   /** The Insights card, placed after the charts. The screen decides what it needs. */
   renderInsights?: (view: AnalysisView) => ReactNode;
 }) {
@@ -61,7 +65,22 @@ export function AnalysisContent({
     return (
       <Screen contentStyle={styles.content}>
         <Animated.View exiting={m.fadeOut(duration.base)}>
-          <NewUserState count={base.totalWorkouts} />
+          {loading ? (
+            <View style={styles.content}>
+              <View style={{ gap: 4 }}>
+                <Text variant="eyebrow">Analysis</Text>
+                <Text variant="title" accessibilityRole="header">
+                  Loading your data
+                </Text>
+              </View>
+              <LoadingNote
+                title="Downloading your training history"
+                message="Your charts and records appear here as soon as it arrives."
+              />
+            </View>
+          ) : (
+            <NewUserState count={base.totalWorkouts} />
+          )}
         </Animated.View>
       </Screen>
     );
@@ -73,6 +92,12 @@ export function AnalysisContent({
         entering={becameActive ? (m.reduced ? m.fadeIn(duration.fast) : grow) : undefined}
         style={styles.content}
       >
+        {loading ? (
+          <LoadingNote
+            title="Still loading"
+            message="More of your history is downloading. The charts update as it arrives."
+          />
+        ) : null}
         <View style={{ gap: 16 }}>
           <View style={{ gap: 4 }}>
             <Text variant="eyebrow">Analysis</Text>

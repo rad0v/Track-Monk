@@ -85,7 +85,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderColor: colors.border,
   },
-  count: { fontFamily: fonts.display600, fontSize: 32 },
+  // Explicit line height, so the digits are not cut off at the bottom on Android.
+  count: { fontFamily: fonts.display600, fontSize: 32, lineHeight: 41 },
   of: { fontFamily: fonts.display500, fontSize: 14, color: colors.textMuted },
   ghost: {
     height: 132,

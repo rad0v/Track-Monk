@@ -25,6 +25,17 @@ export type SyncState = {
   readOnly: boolean;
 };
 
+/**
+ * True while this phone has never finished a sync and one is running or about to start:
+ * the first download of an account's history (always the case for the demo account, whose
+ * data is cleared each time the app opens). Screens use it to say "loading" instead of
+ * showing an empty state. It ends when the first sync succeeds or fails, and it is false
+ * offline or with autosync off, because then nothing is on its way.
+ */
+export function isInitialLoad(s: SyncState): boolean {
+  return s.lastSyncedAt === null && !s.error && (s.running || (s.online && s.autosync));
+}
+
 type Trigger = 'manual' | 'auto';
 
 /** Delay before an automatic retry after the nth consecutive failure. */

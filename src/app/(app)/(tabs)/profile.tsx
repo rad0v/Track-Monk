@@ -125,7 +125,7 @@ export default function Profile() {
           style={[styles.row, styles.last]}
           accessibilityLabel="Sign out"
         >
-          <Text style={styles.rowLabel}>Sign out</Text>
+          <Text style={[styles.rowLabel, { color: colors.error }]}>Sign out</Text>
         </PressableDim>
       </View>
     </Screen>

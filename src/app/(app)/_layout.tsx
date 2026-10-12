@@ -1,7 +1,8 @@
 import { Stack } from 'expo-router/js-stack';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useAuth } from '@/auth/AuthProvider';
+import { LoadingNote } from '@/components/ui/LoadingNote';
 import { DataProvider } from '@/data/DataProvider';
 import { useReducedMotion } from '@/motion/useMotion';
 import { morphTransition, screenTransition } from '@/navigation/transitions';
@@ -23,7 +24,11 @@ export default function AppLayout() {
       key={userId}
       userId={userId}
       resetOnOpen={isDemo}
-      fallback={<View style={{ flex: 1, backgroundColor: colors.background }} />}
+      fallback={
+        <View style={styles.opening}>
+          <LoadingNote title={isDemo ? 'Preparing the demo' : 'Opening your data'} />
+        </View>
+      }
     >
       <UnitsProvider mirror={!isDemo}>
         <SyncProvider>
@@ -41,3 +46,7 @@ export default function AppLayout() {
     </DataProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  opening: { flex: 1, backgroundColor: colors.background, justifyContent: 'center', padding: 24 },
+});

@@ -122,6 +122,7 @@ export function TextButton({
   label,
   onPress,
   muted,
+  destructive,
   disabled,
   accessibilityLabel,
   size = 12,
@@ -129,6 +130,8 @@ export function TextButton({
   label: string;
   onPress: () => void;
   muted?: boolean;
+  /** Delete, discard and similar actions are red. */
+  destructive?: boolean;
   disabled?: boolean;
   accessibilityLabel?: string;
   size?: number;
@@ -147,7 +150,7 @@ export function TextButton({
         style={{
           fontFamily: fonts.body500,
           fontSize: size,
-          color: muted ? colors.textMuted : colors.textPrimary,
+          color: destructive ? colors.error : muted ? colors.textMuted : colors.textPrimary,
         }}
       >
         {label}

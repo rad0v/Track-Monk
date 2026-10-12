@@ -13,7 +13,13 @@ import { useUnits } from '@/units/useUnits';
 import { unitWord } from '@/units/units';
 
 import { LineTrend, LINE_TREND_HEIGHT, LINE_TREND_LABEL_WIDTH } from './LineTrend';
-import { describeLift, formatKgDelta, formatPercent, START_LABEL } from './chartData';
+import {
+  describeLift,
+  formatKgDelta,
+  formatPercent,
+  START_LABEL,
+  weeksAgoLabel,
+} from './chartData';
 
 /**
  * Estimated 1RM trend (export "Strength trend"). Moment 18: the line draws left to
@@ -36,6 +42,15 @@ export function StrengthChart({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [width, setWidth] = useState(0);
   const lift = lifts.find((l) => l.exerciseId === selectedId) ?? lifts[0];
+
+  // The week being inspected. It belongs to one lift, range and unit, so changing any of
+  // them clears it (the stored key no longer matches).
+  const key = `${lift?.exerciseId}:${range}:${unit}`;
+  const [inspected, setInspected] = useState<{ key: string; index: number } | null>(null);
+  const selected = inspected?.key === key ? inspected.index : null;
+  const point = lift && selected !== null ? (lift.points[selected] ?? null) : null;
+  const before = lift && selected !== null && selected > 0 ? lift.points[selected - 1] : null;
+  const e1rm = (kg: number) => formatWeight(Math.round(kg * 10) / 10, unit);
 
   return (
     <View style={styles.section} accessibilityLabel="Strength trend">
@@ -68,24 +83,40 @@ export function StrengthChart({
               <View
                 style={styles.value}
                 accessible
-                accessibilityLabel={`${lift.name}: ${formatWeight(Math.round(lift.lastE1RM * 10) / 10, unit)} ${unitWord(unit)}, ${formatKgDelta(lift.deltaKg, unit)}, ${formatPercent(lift.deltaPct)} over this period`}
+                accessibilityLiveRegion="polite"
+                accessibilityLabel={
+                  point
+                    ? `${lift.name}, ${weeksAgoLabel(point.week, weekCount)}: ${e1rm(point.e1rm)} ${unitWord(unit)}${before ? `, ${formatKgDelta(point.e1rm - before.e1rm, unit)} from the week before` : ''}`
+                    : `${lift.name}: ${e1rm(lift.lastE1RM)} ${unitWord(unit)}, ${formatKgDelta(lift.deltaKg, unit)}, ${formatPercent(lift.deltaPct)} over this period`
+                }
               >
                 <Text tabular style={styles.big}>
-                  {formatWeight(Math.round(lift.lastE1RM * 10) / 10, unit)}
+                  {e1rm(point ? point.e1rm : lift.lastE1RM)}
                   <Text style={styles.bigUnit}> {unit}</Text>
                 </Text>
-                <View style={styles.delta}>
-                  {Math.round(lift.deltaKg * 10) !== 0 ? (
-                    <Icon
-                      name={lift.deltaKg > 0 ? 'arrowUp' : 'arrowDown'}
-                      size={14}
-                      color={lift.deltaKg > 0 ? colors.accent : colors.textPrimary}
-                    />
-                  ) : null}
-                  <Text tabular style={{ fontSize: 13 }}>
-                    {formatKgDelta(lift.deltaKg, unit)} · {formatPercent(lift.deltaPct)}
-                  </Text>
-                </View>
+                {point ? (
+                  <View style={styles.delta}>
+                    <Text tabular style={{ fontSize: 13 }}>
+                      {weeksAgoLabel(point.week, weekCount)}
+                      {before
+                        ? ` · ${formatKgDelta(point.e1rm - before.e1rm, unit)} vs before`
+                        : ''}
+                    </Text>
+                  </View>
+                ) : (
+                  <View style={styles.delta}>
+                    {Math.round(lift.deltaKg * 10) !== 0 ? (
+                      <Icon
+                        name={lift.deltaKg > 0 ? 'arrowUp' : 'arrowDown'}
+                        size={14}
+                        color={lift.deltaKg > 0 ? colors.accent : colors.textPrimary}
+                      />
+                    ) : null}
+                    <Text tabular style={{ fontSize: 13 }}>
+                      {formatKgDelta(lift.deltaKg, unit)} · {formatPercent(lift.deltaPct)}
+                    </Text>
+                  </View>
+                )}
               </View>
 
               <View
@@ -95,7 +126,14 @@ export function StrengthChart({
                 accessibilityLabel={describeLift(lift, unit)}
               >
                 {width > 0 ? (
-                  <LineTrend lift={lift} weekCount={weekCount} width={width} unit={unit} />
+                  <LineTrend
+                    lift={lift}
+                    weekCount={weekCount}
+                    width={width}
+                    unit={unit}
+                    selected={selected}
+                    onSelect={(index) => setInspected(index === null ? null : { key, index })}
+                  />
                 ) : (
                   <View style={{ height: LINE_TREND_HEIGHT }} />
                 )}
@@ -121,7 +159,9 @@ const styles = StyleSheet.create({
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   value: { flexDirection: 'row', alignItems: 'baseline', gap: 10 },
-  big: { fontFamily: fonts.display600, fontSize: 36, letterSpacing: -0.72 },
+  // An explicit line height: on Android the default box is too short for this font at large sizes
+  // and the bottom of the digits and the unit is cut off.
+  big: { fontFamily: fonts.display600, fontSize: 36, lineHeight: 46, letterSpacing: -0.72 },
   bigUnit: { fontFamily: fonts.display500, fontSize: 15, color: colors.textMuted },
   delta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   xLabels: {

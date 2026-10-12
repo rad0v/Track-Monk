@@ -1,0 +1,27 @@
+diff --git a/node_modules/expo-router/build/react-navigation/stack/views/Stack/Card.js b/node_modules/expo-router/build/react-navigation/stack/views/Stack/Card.js
+index 4846a1e..d41946e 100644
+--- a/node_modules/expo-router/build/react-navigation/stack/views/Stack/Card.js
++++ b/node_modules/expo-router/build/react-navigation/stack/views/Stack/Card.js
+@@ -82,17 +82,11 @@ function Card({ shadowEnabled = false, gestureEnabled = true, gestureVelocityImp
+         height: new react_native_1.Animated.Value(layout.height),
+     }));
+     const [isSwiping] = React.useState(() => new react_native_1.Animated.Value(FALSE));
+-    const onStartInteraction = (0, useLatestCallback_1.default)(() => {
+-        if (interactionHandleRef.current === undefined) {
+-            interactionHandleRef.current = react_native_1.InteractionManager.createInteractionHandle();
+-        }
+-    });
+-    const onEndInteraction = (0, useLatestCallback_1.default)(() => {
+-        if (interactionHandleRef.current !== undefined) {
+-            react_native_1.InteractionManager.clearInteractionHandle(interactionHandleRef.current);
+-            interactionHandleRef.current = undefined;
+-        }
+-    });
++    // Patched for Track-Monk (patches/expo-router+*.patch): React Native 0.86 deprecated
++    // InteractionManager and warns on every use. Here it only held other deferred tasks back
++    // while a screen slides, so the transition itself is unchanged without it.
++    const onStartInteraction = (0, useLatestCallback_1.default)(() => { });
++    const onEndInteraction = (0, useLatestCallback_1.default)(() => { });
+     const animate = (0, useLatestCallback_1.default)(({ closing: isClosingParam, velocity }) => {
+         const toValue = getAnimateToValue({
+             closing: isClosingParam,

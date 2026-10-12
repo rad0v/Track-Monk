@@ -15,7 +15,7 @@ import { supabase } from '@/lib/supabase';
 import { haptic } from '@/motion/haptics';
 
 import { supabaseRemote } from './supabaseRemote';
-import { SyncService, type SyncState } from './SyncService';
+import { isInitialLoad, SyncService, type SyncState } from './SyncService';
 
 const SyncContext = createContext<SyncService | null>(null);
 
@@ -70,4 +70,9 @@ export function useSyncState(): SyncState {
     (cb) => service.subscribe(cb),
     () => service.getState(),
   );
+}
+
+/** True while the account's history is still being downloaded for the first time. */
+export function useInitialLoad(): boolean {
+  return isInitialLoad(useSyncState());
 }

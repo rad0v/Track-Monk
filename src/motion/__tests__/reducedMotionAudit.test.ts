@@ -29,8 +29,8 @@ const PRIMITIVES =
 const REVIEWED: Record<string, 'reduced' | 'dim'> = {
   'motion/useMotion.ts': 'reduced',
   'components/ui/ExerciseCard.tsx': 'reduced',
-  'components/ui/MorphConfirm.tsx': 'reduced',
   'components/ui/Spinner.tsx': 'reduced',
+  'features/analysis/VolumeChart.tsx': 'reduced',
   'components/ui/SwipeToConfirm.tsx': 'reduced',
   'features/analysis/LineTrend.tsx': 'reduced',
   'features/analysis/PulseOrb.tsx': 'reduced',

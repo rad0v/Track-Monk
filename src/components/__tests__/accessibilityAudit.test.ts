@@ -99,3 +99,26 @@ describe('accessibility audit', () => {
     expect(tooSmall).toEqual([]);
   });
 });
+
+describe('large text', () => {
+  it('always sets a line height on text of 28px or more', () => {
+    // On Android the default line box for the display font is too short at large sizes, and
+    // the bottom of the digits is cut off (seen on the 1RM value and the sync record count).
+    const missing: string[] = [];
+    for (const file of [...walk(SRC), ...walk(SRC).map((f) => f.replace(/\.tsx$/, '.ts'))]) {
+      let text: string;
+      try {
+        text = readFileSync(file, 'utf8');
+      } catch {
+        continue;
+      }
+      // Every style object that sets a font size, up to its closing brace.
+      for (const m of text.matchAll(/\{[^{}]*?fontSize:\s*(\d+(?:\.\d+)?)[^{}]*\}/g)) {
+        if (Number(m[1]) >= 28 && !/lineHeight/.test(m[0])) {
+          missing.push(`${rel(file)}: fontSize ${m[1]}`);
+        }
+      }
+    }
+    expect([...new Set(missing)]).toEqual([]);
+  });
+});

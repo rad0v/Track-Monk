@@ -4,7 +4,7 @@ Each phase ends in a working, testable state. Do not start a phase until the use
 
 **Decided order for the remaining phases:** 9 (Demo account) → 6 (Analysis) → 7 (AI insights) → 8 (Profile) → 10 → 11. Phase 9 comes first so the Phase 6 charts can be checked against the seeded data set. Phases 6–9 use Sonnet 5.5 at medium effort.
 
-**Chart library (Phase 6):** react-native-gifted-charts.
+**Charts (Phase 6):** drawn by hand with react-native-svg and plain views (the first version used react-native-gifted-charts).
 
 **Status:** Phases 0–7, 8 and 9 are built (7 needs the Gemini key and deploy before it works end to end; see `README.md`). Phase 10 (QA and polish) is in progress: the automated checks are done and the device checks are in `QA.md`. Phase 11 (store release) is on hold; for now the app is tested locally and installed from a build you make yourself (README "Install on your phone").
 
@@ -57,7 +57,7 @@ Model and effort per phase: phases 2, 3, and 5 use **Claude Opus 5.5 at high eff
 
 ## Phase 6: Analysis
 - Aggregate queries for volume, sessions, estimated 1RM, and weekly volume.
-- Two charts (react-native-gifted-charts) with the opening motion from section 10 (moment 18): estimated 1RM line and weekly volume bars. A third chart is not included.
+- Two charts with the opening motion from section 10 (moment 18): estimated 1RM line and weekly volume bars. A third chart is not included.
 - 4W, 12W, and 6M range selector.
 - Recent records and the new-user empty state.
 - **Done when:** the charts match hand-calculated values for a seeded data set.

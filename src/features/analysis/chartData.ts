@@ -54,6 +54,32 @@ export function lineGeometry(
   };
 }
 
+/** Index of the point nearest to `x` horizontally, or null when there are no points. */
+export function nearestPointIndex(points: { x: number }[], x: number): number | null {
+  if (points.length === 0) return null;
+  let best = 0;
+  for (let i = 1; i < points.length; i++) {
+    if (Math.abs(points[i]!.x - x) < Math.abs(points[best]!.x - x)) best = i;
+  }
+  return best;
+}
+
+/**
+ * The bar under horizontal position `x`. Bars start at the left edge with `gap` between
+ * them; a touch in a gap or past either end goes to the nearest bar.
+ */
+export function barIndexAt(x: number, barWidth: number, gap: number, count: number): number | null {
+  if (count <= 0) return null;
+  const nearest = Math.round((x - barWidth / 2) / (barWidth + gap));
+  return Math.min(count - 1, Math.max(0, nearest));
+}
+
+/** How long before the end of the range a week is: "This week", "1 wk ago", "12 wk ago". */
+export function weeksAgoLabel(week: number, weekCount: number): string {
+  const ago = weekCount - 1 - week;
+  return ago <= 0 ? 'This week' : `${ago} wk ago`;
+}
+
 export type BarChartData = {
   /** Tonnes (or thousands of pounds) per week. */
   values: number[];

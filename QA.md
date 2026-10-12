@@ -55,6 +55,24 @@ Analysis, Profile and sign-in.
 - [ ] With motion on, compare the feel of the main moments with `DESIGN.md` section 10 and note
       anything that feels slow or abrupt.
 
+### Interaction
+
+- [ ] Workout → Finish → "Discard workout" is red. Tap it, then Keep: the red button comes back,
+      and still does after opening and closing it a few times. Sign out, Delete set and
+      "Delete workout" are red too.
+- [ ] Analysis → drag a finger along the Estimated 1RM line: a guide line and dot follow it, and the
+      big number and the "x wk ago" text change to that week. Tap a week to pin it, tap again to
+      clear it. Scrolling the screen up and down still works.
+- [ ] Do the same on the Weekly volume bars: the column highlights and the header shows its
+      volume and sessions.
+- [ ] Open the demo account: while the data downloads, you see "Loading demo data" (Workout) and
+      "Loading your data" (Analysis) with a spinner, then the screens fill in.
+- [ ] The Metro log no longer shows the "InteractionManager has been deprecated" warning.
+- [ ] Big numbers show in full, with nothing cut off at the bottom: the Estimated 1RM value and its
+      "kg", and the record count in Profile → Sync ("0 records").
+- [ ] On the volume bars, the highlighted week is exactly the bar under your finger, and all
+      bars are evenly spaced. The selected deload week stays hollow with a white outline.
+
 ### Account and settings
 
 - [ ] Create an account with email, confirm the code, and sign in again after closing the app.

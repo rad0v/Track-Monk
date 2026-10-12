@@ -1,23 +1,20 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { LinearTransition } from 'react-native-reanimated';
 
 import { haptic } from '@/motion/haptics';
-import { useMotion } from '@/motion/useMotion';
-import { colors, duration, fonts, radius, spring } from '@/theme/tokens';
+import { colors, fonts, radius } from '@/theme/tokens';
 
 import { PressableDim } from './Pressable';
 import { Text } from './Text';
 
-const morph = LinearTransition.springify()
-  .damping(spring.morph.damping)
-  .stiffness(spring.morph.stiffness)
-  .mass(spring.morph.mass);
-
 /**
- * Pattern B, moment 15: a text button that morphs into a confirmation sheet.
- * Content fades in with a 40ms stagger; Keep (cancel) reverses the morph.
- * Haptics: Light on open, Warning on confirm. Used for discard and delete.
+ * Pattern B, moment 15: a text button that turns into a confirmation sheet and back.
+ * Haptics: Light on open, Warning on confirm. Used for discard and delete. The trigger is
+ * red because it destroys data.
+ *
+ * Deliberately not animated. It used to morph with a layout animation and fade its content
+ * in, and on Android pressing Keep could leave the container empty, so the button was gone
+ * until the screen was reopened. Plain conditional rendering cannot do that.
  */
 export function MorphConfirm({
   label,
@@ -32,68 +29,67 @@ export function MorphConfirm({
   cancelLabel?: string;
   onConfirm: () => void | Promise<void>;
 }) {
-  const m = useMotion();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  if (!open) {
+    return (
+      <PressableDim
+        onPress={() => {
+          haptic.light();
+          setOpen(true);
+        }}
+        accessibilityLabel={label}
+        style={styles.trigger}
+      >
+        <Text style={styles.triggerLabel}>{label}</Text>
+      </PressableDim>
+    );
+  }
+
   return (
-    <Animated.View
-      layout={m.reduced ? undefined : morph}
-      style={[styles.wrap, open && styles.sheet]}
-    >
-      {open ? (
-        <View style={styles.sheetBody}>
-          <Animated.View entering={m.fadeIn(duration.fast)}>
-            <Text style={styles.question} accessibilityRole="alert">
-              {question}
-            </Text>
-          </Animated.View>
-          <Animated.View entering={m.fadeIn(duration.fast, m.delay(40))} style={styles.actions}>
-            <PressableDim
-              onPress={() => setOpen(false)}
-              accessibilityLabel={cancelLabel}
-              style={[styles.action, styles.keep]}
-            >
-              <Text style={styles.actionLabel}>{cancelLabel}</Text>
-            </PressableDim>
-            <PressableDim
-              disabled={busy}
-              onPress={async () => {
-                haptic.warning();
-                setBusy(true);
-                try {
-                  await onConfirm();
-                } finally {
-                  setBusy(false);
-                }
-              }}
-              accessibilityLabel={confirmLabel}
-              style={[styles.action, styles.confirm]}
-            >
-              <Text style={[styles.actionLabel, { color: colors.error }]}>{confirmLabel}</Text>
-            </PressableDim>
-          </Animated.View>
-        </View>
-      ) : (
+    <View style={styles.sheet}>
+      <Text style={styles.question} accessibilityRole="alert">
+        {question}
+      </Text>
+      <View style={styles.actions}>
         <PressableDim
-          onPress={() => {
-            haptic.light();
-            setOpen(true);
-          }}
-          accessibilityLabel={label}
-          style={styles.trigger}
+          onPress={() => setOpen(false)}
+          accessibilityLabel={cancelLabel}
+          style={[styles.action, styles.keep]}
         >
-          <Text style={styles.triggerLabel}>{label}</Text>
+          <Text style={styles.actionLabel}>{cancelLabel}</Text>
         </PressableDim>
-      )}
-    </Animated.View>
+        <PressableDim
+          disabled={busy}
+          onPress={async () => {
+            haptic.warning();
+            setBusy(true);
+            try {
+              await onConfirm();
+            } finally {
+              setBusy(false);
+            }
+          }}
+          accessibilityLabel={confirmLabel}
+          style={[styles.action, styles.confirm]}
+        >
+          <Text style={[styles.actionLabel, { color: colors.error }]}>{confirmLabel}</Text>
+        </PressableDim>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { borderRadius: radius.card, overflow: 'hidden' },
-  sheet: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  sheetBody: { padding: 16, gap: 14 },
+  sheet: {
+    padding: 16,
+    gap: 14,
+    borderRadius: radius.card,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
   question: { fontFamily: fonts.body500, fontSize: 14 },
   actions: { flexDirection: 'row', gap: 8 },
   action: {
@@ -111,5 +107,5 @@ const styles = StyleSheet.create({
   },
   actionLabel: { fontFamily: fonts.body600, fontSize: 14 },
   trigger: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  triggerLabel: { fontFamily: fonts.body500, fontSize: 14, color: colors.textMuted },
+  triggerLabel: { fontFamily: fonts.body500, fontSize: 14, color: colors.error },
 });

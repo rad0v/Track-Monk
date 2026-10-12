@@ -5,6 +5,7 @@ import { Alert, StyleSheet, View } from 'react-native';
 import { Banner } from '@/components/ui/Banner';
 import { Button, TextButton } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
+import { LoadingNote } from '@/components/ui/LoadingNote';
 import { Screen } from '@/components/ui/Layout';
 import { PressableDim } from '@/components/ui/Pressable';
 import { Text } from '@/components/ui/Text';
@@ -27,6 +28,7 @@ import {
 } from '@/lib/format';
 import { haptic } from '@/motion/haptics';
 import { useSyncService, useSyncState } from '@/sync/SyncProvider';
+import { isInitialLoad } from '@/sync/SyncService';
 import { colors, fonts, radius } from '@/theme/tokens';
 import { useUnits } from '@/units/useUnits';
 import { unitWord } from '@/units/units';
@@ -37,6 +39,7 @@ const DAY_LABELS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 export function IdleView() {
   const db = useDatabase();
   const sync = useSyncState();
+  const loading = isInitialLoad(sync);
   const syncService = useSyncService();
   const [showAll, setShowAll] = useState(false);
   const [starting, setStarting] = useState(false);
@@ -100,11 +103,10 @@ export function IdleView() {
           message="Try anything you like. What you log stays on this phone, is not saved to the demo account, and is cleared the next time the app opens."
         />
       ) : null}
-      {sync.running && !sync.lastSyncedAt && !sync.error ? (
-        <Banner
-          tone="info"
-          title="Downloading your workouts"
-          message="Your history is syncing to this phone. It appears here in a moment."
+      {loading ? (
+        <LoadingNote
+          title={sync.readOnly ? 'Loading demo data' : 'Loading your workouts'}
+          message="Your history is downloading to this phone. It appears here in a moment."
         />
       ) : null}
 
@@ -183,7 +185,7 @@ export function IdleView() {
             />
           ) : null}
         </View>
-        {recent && recent.length === 0 ? (
+        {recent && recent.length === 0 && !loading ? (
           <Text variant="body" color={colors.textMuted} style={styles.empty}>
             No workouts yet. Start one above; it&apos;s saved on this phone first, then synced.
           </Text>

@@ -160,7 +160,8 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   countRow: { flexDirection: 'row', alignItems: 'baseline' },
-  count: { fontFamily: fonts.display600, fontSize: 32, letterSpacing: -0.64 },
+  // Explicit line height, so the digits are not cut off at the bottom on Android.
+  count: { fontFamily: fonts.display600, fontSize: 32, lineHeight: 41, letterSpacing: -0.64 },
   countWord: { fontFamily: fonts.display500, fontSize: 14, color: colors.textMuted },
   toggle: { paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: colors.border },
   bottom: { padding: 16, paddingTop: 12 },

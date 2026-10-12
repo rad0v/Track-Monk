@@ -274,7 +274,7 @@ export function LoggingView({ workoutId }: { workoutId: string }) {
           <TextButton label="Cancel edit" muted onPress={() => setSelectedSetId(null)} />
           <TextButton
             label={`Delete set ${target.n}`}
-            muted
+            destructive
             onPress={() =>
               void act(async () => {
                 haptic.warning();

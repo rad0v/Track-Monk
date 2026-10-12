@@ -5,6 +5,8 @@ import Animated, {
   withDelay,
   withTiming,
 } from 'react-native-reanimated';
+import { View } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
 import Svg, { Circle, G, Line, Path, Text as SvgText } from 'react-native-svg';
 
 import type { LiftSeries } from '@/db/analysis';
@@ -12,7 +14,8 @@ import { useMotion } from '@/motion/useMotion';
 import { colors, duration, ease, fonts } from '@/theme/tokens';
 import { DEFAULT_UNIT, type WeightUnit } from '@/units/units';
 
-import { lineGeometry } from './chartData';
+import { lineGeometry, nearestPointIndex } from './chartData';
+import { useChartInspect } from './useChartInspect';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedG = Animated.createAnimatedComponent(G);
@@ -23,12 +26,16 @@ const TOP = 12;
 const BOTTOM = 136;
 /** Room on the right for the axis labels. */
 const LABEL_WIDTH = 34;
+/** Space at each end of the line, so a dot on the first or last week is not cut off. */
+const PAD = 6;
 
 /**
  * Estimated 1RM line, drawn directly with SVG so the axis and the line always agree.
  * Moment 18: the line draws left to right (`chart`, `standard`), then the axis labels
  * fade in (`fast`). Moment 17: switching range or lift redraws it faster (`base`).
  * Reduce Motion: the final state appears at once.
+ * Touch: drag a finger along the line, or tap a week, to select it. The selected week gets a
+ * guide line and a filled dot; the caller shows its value (see StrengthChart).
  * White line, `border` grid lines, muted labels; the accent is not used for series.
  */
 export function LineTrend({
@@ -36,16 +43,21 @@ export function LineTrend({
   weekCount,
   width,
   unit = DEFAULT_UNIT,
+  selected = null,
+  onSelect,
 }: {
   lift: LiftSeries;
   weekCount: number;
   width: number;
   unit?: WeightUnit;
+  /** Index into `lift.points` of the week being inspected. */
+  selected?: number | null;
+  onSelect?: (index: number | null) => void;
 }) {
   const m = useMotion();
   const plotWidth = Math.max(0, width - LABEL_WIDTH);
   const g = useMemo(
-    () => lineGeometry(lift, weekCount, plotWidth - 6, TOP, BOTTOM, unit),
+    () => lineGeometry(lift, weekCount, plotWidth - 2 * PAD, TOP, BOTTOM, unit),
     [lift, weekCount, plotWidth, unit],
   );
   const draw = useSharedValue(m.reduced ? 1 : 0);
@@ -80,47 +92,90 @@ export function LineTrend({
     .map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
     .join(' ');
   const last = g.points[g.points.length - 1]!;
+  const picked = selected === null ? null : (g.points[selected] ?? null);
+
+  const gesture = useChartInspect({
+    pick: (x) => nearestPointIndex(g.points, x - PAD),
+    selected,
+    onSelect: (i) => onSelect?.(i),
+    testID: 'strength-chart',
+  });
 
   return (
-    <Svg width={width} height={HEIGHT}>
-      {g.grid.map((y) => (
-        <Line key={y} x1={0} x2={plotWidth} y1={y} y2={y} stroke={colors.border} strokeWidth={1} />
-      ))}
-      <AnimatedG animatedProps={labelProps}>
-        {g.grid.map((y, i) => (
-          <SvgText
-            key={y}
-            x={width}
-            y={y - 4}
-            textAnchor="end"
-            fill={colors.textMuted}
-            fontSize={10}
-            fontFamily={fonts.display500}
-          >
-            {g.ticks[i]}
-          </SvgText>
-        ))}
-      </AnimatedG>
-      <AnimatedPath
-        d={d}
-        fill="none"
-        stroke={colors.textPrimary}
-        strokeWidth={2}
-        strokeLinejoin="round"
-        strokeLinecap="round"
-        strokeDasharray={[g.length, g.length]}
-        animatedProps={lineProps}
-      />
-      <AnimatedCircle
-        cx={last.x}
-        cy={last.y}
-        r={4}
-        fill={colors.background}
-        stroke={colors.textPrimary}
-        strokeWidth={2}
-        animatedProps={dotProps}
-      />
-    </Svg>
+    <GestureDetector gesture={gesture}>
+      <View collapsable={false}>
+        <Svg width={width} height={HEIGHT}>
+          {g.grid.map((y) => (
+            <Line
+              key={y}
+              x1={0}
+              x2={plotWidth}
+              y1={y}
+              y2={y}
+              stroke={colors.border}
+              strokeWidth={1}
+            />
+          ))}
+          <AnimatedG animatedProps={labelProps}>
+            {g.grid.map((y, i) => (
+              <SvgText
+                key={y}
+                x={width}
+                y={y - 4}
+                textAnchor="end"
+                fill={colors.textMuted}
+                fontSize={10}
+                fontFamily={fonts.display500}
+              >
+                {g.ticks[i]}
+              </SvgText>
+            ))}
+          </AnimatedG>
+          <G transform={`translate(${PAD} 0)`}>
+            <AnimatedPath
+              d={d}
+              fill="none"
+              stroke={colors.textPrimary}
+              strokeWidth={2}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              strokeDasharray={[g.length, g.length]}
+              animatedProps={lineProps}
+            />
+            <AnimatedCircle
+              cx={last.x}
+              cy={last.y}
+              r={4}
+              fill={colors.background}
+              stroke={colors.textPrimary}
+              strokeWidth={2}
+              animatedProps={dotProps}
+            />
+            {picked ? (
+              <>
+                <Line
+                  x1={picked.x}
+                  x2={picked.x}
+                  y1={TOP}
+                  y2={BOTTOM}
+                  stroke={colors.textMuted}
+                  strokeWidth={1}
+                  strokeDasharray="3 3"
+                />
+                <Circle
+                  cx={picked.x}
+                  cy={picked.y}
+                  r={5.5}
+                  fill={colors.textPrimary}
+                  stroke={colors.background}
+                  strokeWidth={2}
+                />
+              </>
+            ) : null}
+          </G>
+        </Svg>
+      </View>
+    </GestureDetector>
   );
 }
 

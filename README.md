@@ -170,6 +170,15 @@ supabase/           config and migrations (schema, RLS, catalog seed)
 The component gallery (Profile → Component gallery, development builds only) shows every shared
 component in each state and reflects the system Reduce Motion setting live.
 
+## Patched dependency
+
+`patches/expo-router+57.0.25.patch` (applied by `patch-package` after every `npm install`) removes
+Expo Router's use of React Native's deprecated `InteractionManager`, which logged
+"InteractionManager has been deprecated" on every screen change. It only held other deferred
+tasks back during a screen slide, so the transition is unchanged. After changing Expo Router's
+version, check whether the patch still applies (`npx patch-package`) and whether it is still
+needed. After the patch is first applied, restart Metro with `npx expo start --clear`.
+
 ## Install on your phone (no store)
 
 The app isn't being published yet. To test it as a real installed app instead of in Expo Go,

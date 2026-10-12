@@ -213,3 +213,34 @@ describe('AnalysisContent', () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 });
+
+describe('AnalysisContent while the history downloads', () => {
+  it('says it is loading, not "not enough data", when nothing has arrived yet', async () => {
+    const base = await seed(0);
+    await render(<AnalysisContent base={base} loading />);
+    expect(screen.getByText('Loading your data')).toBeTruthy();
+    expect(screen.getByText('Downloading your training history')).toBeTruthy();
+    expect(screen.queryByText('Not enough data yet')).toBeNull();
+    expect(screen.getByLabelText(/^Downloading your training history\./)).toBeTruthy();
+  });
+
+  it('shows the new-user guidance once nothing is loading', async () => {
+    const base = await seed(0);
+    await render(<AnalysisContent base={base} loading={false} />);
+    expect(screen.getByText('Not enough data yet')).toBeTruthy();
+    expect(screen.queryByText('Loading your data')).toBeNull();
+  });
+
+  it('shows what has arrived with a note that more is coming', async () => {
+    const base = await seed();
+    await render(<AnalysisContent base={base} loading />);
+    expect(screen.getByText('Still loading')).toBeTruthy();
+    expect(screen.getByText('Estimated 1RM')).toBeTruthy(); // the charts are already there
+  });
+
+  it('shows no loading note once everything is in', async () => {
+    const base = await seed();
+    await render(<AnalysisContent base={base} />);
+    expect(screen.queryByText('Still loading')).toBeNull();
+  });
+});
