@@ -113,7 +113,7 @@ Screens in the export (use these as the reference for each one):
 - Label states the exact action ("Log set 3 · 80 kg · 7", "Save workout").
 - Exception: "Save workout" is confirmed by a swipe track, not a tap (section 10, moment 14). The label and the swipe track are shown together.
 - The swipe track sits at least 20px in from each screen edge, so it does not clash with the iOS back gesture.
-- Swipe is never the only way to save. Screen readers get a custom action named "Save workout" that saves directly, and the Save screen has a visible "Save workout" text button for users who cannot swipe.
+- Swipe is the only visible way to save. It is not the only way: screen readers get a custom action named "Save workout" on the swipe control that saves directly. There is no separate text button, so the Save screen has one save control.
 
 **Secondary button:** `surface` background, white text, `border` outline.
 
@@ -161,7 +161,7 @@ These states must be visible in the UI, because logging works offline:
 - Press feedback changes color or opacity, never size or layout. Buttons dim on press (section 10.1).
 - Forms: every field has a visible label (not placeholder only). Errors appear next to the field. If a submit has several errors, focus moves to a summary at the top that links to each field.
 - Sign-in and create-account accept paste and password-manager autofill. The password field has a show/hide control with an accessible label.
-- Every swipe or drag action has a non-gesture alternative (section 6, "Save workout").
+- Every swipe or drag action has a non-gesture alternative: the screen-reader action on the "Save workout" swipe control (section 6).
 - Test each main screen at 375px wide (small phone) and in landscape, as well as at the 390px design width, with the largest system text size and with Reduce Motion on.
 
 ## 10. Motion

@@ -9,7 +9,6 @@ import { Icon } from '@/components/ui/Icon';
 import { BackLink, Screen } from '@/components/ui/Layout';
 import { MorphConfirm } from '@/components/ui/MorphConfirm';
 import { PRBadge } from '@/components/ui/PRBadge';
-import { PressableDim } from '@/components/ui/Pressable';
 import { SwipeToConfirm } from '@/components/ui/SwipeToConfirm';
 import { Text } from '@/components/ui/Text';
 import { useDatabase, useLiveQuery } from '@/data/DataProvider';
@@ -216,23 +215,6 @@ export default function Finish() {
           disabled={nothingLogged || saved}
           onConfirm={save}
         />
-        {!saved ? (
-          <PressableDim
-            onPress={() =>
-              void save()
-                .then(() => haptic.success())
-                .catch(() => {})
-            }
-            disabled={nothingLogged}
-            accessibilityLabel="Save workout"
-            accessibilityHint="Saves without swiping"
-            style={styles.textSave}
-          >
-            <Text style={[styles.textSaveLabel, nothingLogged && { color: colors.textMuted }]}>
-              Save workout
-            </Text>
-          </PressableDim>
-        ) : null}
         {s && !saved ? (
           <MorphConfirm
             label="Discard workout"
@@ -323,6 +305,4 @@ const styles = StyleSheet.create({
   },
   noteText: { flex: 1, fontSize: 13, lineHeight: 19.5, color: colors.textMuted },
   actions: { marginTop: 'auto', gap: 8 },
-  textSave: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  textSaveLabel: { fontFamily: fonts.body600, fontSize: 14 },
 });
