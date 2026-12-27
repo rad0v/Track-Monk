@@ -1,6 +1,6 @@
 # Track-Monk: UI/UX Design Guidelines
 
-Source of truth: the design export in `design-context/` (`Track-Monk.html` and `Track-Monk.pdf`). The app's UI should match these screens. Where this document and the export disagree, the export wins, and this document should be updated.
+The original design exports are kept locally and are not included in this repository. This document describes the visual system to follow when working on the app.
 
 The app is a native mobile store app (React Native + Expo), designed on a 390 × 844 phone screen.
 

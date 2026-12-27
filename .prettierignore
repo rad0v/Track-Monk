@@ -4,6 +4,7 @@ dist
 design-context
 .agents
 .claude
+.omc
 package-lock.json
 *.md
 *.txt
